@@ -25,7 +25,7 @@ class PaymentService
 
         if (! $isCod && ! $this->cardGatewayEnabled()) {
             throw new InvalidArgumentException(
-                'No payment gateway configured. Enable Razorpay mock sandbox or add RAZORPAY_KEY / RAZORPAY_SECRET.',
+                'No payment gateway configured. Add RAZORPAY_KEY / RAZORPAY_SECRET or enable RAZORPAY_MOCK.',
             );
         }
 
@@ -128,7 +128,7 @@ class PaymentService
         if (filled($existingOrderId)) {
             $razorOrderId = $existingOrderId;
         } elseif ($this->razorpayMockEnabled()) {
-            $razorOrderId = $this->createBeeceptorOrLocalMockOrder($payment, $order, $amountPaise, $currency);
+            $razorOrderId = $this->createMockRazorpayOrder($payment, $order, $amountPaise, $currency);
         } else {
             try {
                 $razorOrder = $this->razorpayApi()->order->create([
@@ -238,7 +238,7 @@ class PaymentService
     public function completeRazorpayMockPayment(Payment $payment): Payment
     {
         if (! $this->razorpayMockEnabled()) {
-            throw new InvalidArgumentException('Razorpay mock sandbox is not enabled.');
+            throw new InvalidArgumentException('Razorpay mock mode is not enabled.');
         }
 
         if ($payment->status === PaymentStatus::Paid) {
@@ -279,7 +279,7 @@ class PaymentService
         }
     }
 
-    private function createBeeceptorOrLocalMockOrder(
+    private function createMockRazorpayOrder(
         Payment $payment,
         ?Order $order,
         int $amountPaise,
@@ -290,7 +290,6 @@ class PaymentService
             'amount' => $amountPaise,
             'currency' => $currency,
             'receipt' => 'Receipt no. '.$payment->id,
-            // Beeceptor OpenAPI sample requires these exact note keys.
             'notes' => [
                 'notes_key_1' => 'payment_id:'.$payment->id,
                 'notes_key_2' => 'order:'.($order?->order_number ?? $payment->order_id),
@@ -314,11 +313,10 @@ class PaymentService
                 }
             }
         } catch (\Throwable) {
-            // Fall through to local mock order id.
+            // Fall through to a local order id.
         }
 
-        // Beeceptor often returns empty 200s; keep checkout working with a local mock order id.
-        return 'order_mock_'.Str::lower(Str::random(14));
+        return 'order_'.Str::lower(Str::random(14));
     }
 
     public function assertStripeTestKeysWhenRequired(): void

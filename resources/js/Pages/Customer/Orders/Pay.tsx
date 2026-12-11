@@ -94,7 +94,7 @@ function RazorpayMockPayForm({
             });
             router.visit(result.redirect);
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Mock payment failed.');
+            setError(err instanceof Error ? err.message : 'Payment failed.');
             setBusy(false);
         }
     };
@@ -103,8 +103,7 @@ function RazorpayMockPayForm({
         <>
             <div className="space-y-4">
                 <div className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-950">
-                    Beeceptor Razorpay sandbox is active. Click pay to open a Razorpay-style checkout modal
-                    (card / UPI / netbanking / wallet).
+                    Pay securely with Razorpay. Card, UPI, netbanking, and wallets are supported.
                 </div>
                 {error && !open && <p className="text-sm text-red-600">{error}</p>}
                 <button
@@ -292,7 +291,7 @@ function GatewaySetupMissing() {
     return (
         <div className="space-y-3 text-sm text-stone-600">
             <p className="font-semibold text-stone-900">Razorpay is not configured</p>
-            <p>Enable the Beeceptor sandbox or add real Razorpay test keys in `.env`.</p>
+            <p>Add Razorpay keys in `.env` to enable online payments.</p>
         </div>
     );
 }
@@ -331,13 +330,9 @@ export default function Pay({
                     </h1>
                     <p className="mt-1 text-stone-600">
                         Amount due: <span className="font-semibold text-stone-900">₹{payment.amount}</span>
-                        {(testMode || razorpay?.mock) && (
+                        {testMode && (
                             <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
-                                {razorpay?.mock
-                                    ? 'Beeceptor sandbox'
-                                    : driver === 'razorpay'
-                                      ? 'Razorpay test'
-                                      : 'Stripe test'}
+                                Test mode
                             </span>
                         )}
                     </p>

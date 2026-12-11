@@ -6,6 +6,7 @@ use App\Modules\Catalog\Contracts\Repositories\MenuItemRepositoryInterface;
 use App\Modules\Catalog\Contracts\Repositories\RestaurantRepositoryInterface;
 use App\Modules\Delivery\Contracts\Repositories\DeliveryRepositoryInterface;
 use App\Modules\Ordering\Contracts\Repositories\OrderRepositoryInterface;
+use App\Modules\Ordering\Models\Order;
 use App\Modules\Ordering\Models\OrderItem;
 use App\Modules\Payments\Services\PaymentService;
 use App\Modules\Shared\Enums\DeliveryStatus;
@@ -125,30 +126,33 @@ class OrderService
         $orderStatus = OrderStatus::from($status);
 
         return DB::transaction(function () use ($id, $orderStatus) {
-            $order = $this->orders->update($id, ['status' => $orderStatus]);
+            $affected = Order::query()
+                ->whereKey($id)
+                ->update(['status' => $orderStatus]);
 
-            if ($orderStatus === OrderStatus::OutForDelivery) {
-                $delivery = $this->deliveries->findByOrderId($id);
-                if ($delivery && $delivery->status === DeliveryStatus::Assigned) {
-                    $this->deliveries->update($delivery->id, [
-                        'status' => DeliveryStatus::InTransit,
-                    ]);
-                }
+            if ($affected === 0) {
+                throw new InvalidArgumentException("Order [{$id}] was not found.");
             }
 
-            if ($orderStatus === OrderStatus::Delivered) {
+            if (in_array($orderStatus, [OrderStatus::OutForDelivery, OrderStatus::Delivered], true)) {
                 $delivery = $this->deliveries->findByOrderId($id);
-                if ($delivery) {
-                    $this->deliveries->update($delivery->id, [
+
+                if ($delivery && $orderStatus === OrderStatus::OutForDelivery && $delivery->status === DeliveryStatus::Assigned) {
+                    $delivery->update(['status' => DeliveryStatus::InTransit]);
+                }
+
+                if ($delivery && $orderStatus === OrderStatus::Delivered) {
+                    $delivery->update([
                         'status' => DeliveryStatus::Delivered,
                         'delivered_at' => now(),
                     ]);
+                    $this->payments->markCodPaidForOrder($id);
                 }
-
-                $this->payments->markCodPaidForOrder($id);
             }
 
-            return $this->orders->findWithRelations($id);
+            return Order::query()
+                ->select(['id', 'order_number', 'status', 'restaurant_id', 'customer_id', 'total'])
+                ->findOrFail($id);
         });
     }
 }

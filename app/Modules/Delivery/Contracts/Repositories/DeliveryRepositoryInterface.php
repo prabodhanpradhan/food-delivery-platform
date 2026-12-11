@@ -11,7 +11,7 @@ interface DeliveryRepositoryInterface extends RepositoryInterface
 {
     public function findByOrderId(int $orderId): ?Model;
 
-    public function pendingUnassigned(): Collection;
+    public function pendingUnassigned(?int $restaurantId = null): Collection;
 
     public function paginateForRider(int $riderId, int $perPage = 15): LengthAwarePaginator;
 }

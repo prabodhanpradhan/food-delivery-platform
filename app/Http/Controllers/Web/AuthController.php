@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Modules\Auth\Services\AuthService;
 use App\Modules\Shared\Enums\UserRole;
+use App\Support\RoleHome;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -47,7 +48,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('restaurants.index'));
+        return redirect()->intended(route(RoleHome::routeName($request->user())));
     }
 
     public function register(Request $request): RedirectResponse
@@ -79,7 +80,7 @@ class AuthController extends Controller
         // Web session auth does not need the API token created during register.
         $result['user']->tokens()->delete();
 
-        return redirect()->route('restaurants.index');
+        return redirect()->route(RoleHome::routeName($result['user']));
     }
 
     public function logout(Request $request): RedirectResponse

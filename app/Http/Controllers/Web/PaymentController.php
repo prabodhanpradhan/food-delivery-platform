@@ -138,7 +138,7 @@ class PaymentController extends Controller
 
         return redirect()
             ->route('orders.show', $order)
-            ->with('success', 'Payment successful via Razorpay Beeceptor sandbox.');
+            ->with('success', 'Payment successful.');
     }
 
     public function returnFromStripe(Request $request, int $order): RedirectResponse

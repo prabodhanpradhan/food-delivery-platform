@@ -59,6 +59,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/owner', [OwnerDashboardController::class, 'index'])->name('owner.dashboard');
     Route::patch('/owner/orders/{order}/status', [OwnerDashboardController::class, 'updateOrderStatus'])
         ->name('owner.orders.status');
+    Route::post('/owner/deliveries/{delivery}/assign', [OwnerDashboardController::class, 'assignRider'])
+        ->name('owner.deliveries.assign');
 
     Route::get('/rider', [RiderDashboardController::class, 'index'])->name('rider.dashboard');
     Route::patch('/rider/deliveries/{delivery}/status', [RiderDashboardController::class, 'updateStatus'])

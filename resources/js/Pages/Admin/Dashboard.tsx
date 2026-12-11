@@ -50,14 +50,18 @@ export default function Dashboard({ pendingDeliveries, riders, recentOrders }: P
                     <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold">
                         Admin dashboard
                     </h1>
-                    <p className="mt-1 text-stone-600">Assign riders and monitor platform orders.</p>
+                    <p className="mt-1 text-stone-600">
+                        Assign riders to kitchen-ready orders. Owners can also assign from Kitchen.
+                    </p>
                 </div>
 
                 <section className="space-y-3">
-                    <h2 className="text-xl font-semibold">Pending deliveries</h2>
+                    <h2 className="text-xl font-semibold">Ready for rider assignment</h2>
                     <div className="overflow-hidden rounded-2xl border border-orange-100 bg-white">
                         {pendingDeliveries.length === 0 ? (
-                            <p className="p-8 text-center text-stone-500">No unassigned deliveries.</p>
+                            <p className="p-8 text-center text-stone-500">
+                                No ready orders waiting for a rider.
+                            </p>
                         ) : (
                             <ul className="divide-y divide-stone-200">
                                 {pendingDeliveries.map((delivery) => (

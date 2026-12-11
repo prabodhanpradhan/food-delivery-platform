@@ -65,11 +65,11 @@ class OrderController extends Controller
 
         $status = $request->validated('status');
 
-        return new OrderResource(
-            $this->orderService->updateStatus(
-                $order,
-                $status instanceof \BackedEnum ? $status->value : (string) $status,
-            ),
+        $this->orderService->updateStatus(
+            $order,
+            $status instanceof \BackedEnum ? $status->value : (string) $status,
         );
+
+        return new OrderResource($this->orderService->getById($order));
     }
 }

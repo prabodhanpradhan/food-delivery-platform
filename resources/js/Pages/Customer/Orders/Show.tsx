@@ -1,4 +1,5 @@
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
+import { useEffect } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 
 type Props = {
@@ -29,6 +30,19 @@ const steps = ['pending', 'confirmed', 'preparing', 'ready', 'out_for_delivery',
 
 export default function Show({ order }: Props) {
     const currentIndex = Math.max(0, steps.indexOf(order.status));
+    const isOpen = !['delivered', 'cancelled'].includes(order.status);
+
+    useEffect(() => {
+        if (!isOpen) {
+            return;
+        }
+
+        const timer = window.setInterval(() => {
+            router.reload({ only: ['order'], preserveScroll: true });
+        }, 8000);
+
+        return () => window.clearInterval(timer);
+    }, [isOpen, order.id]);
 
     return (
         <AppLayout>
@@ -41,8 +55,12 @@ export default function Show({ order }: Props) {
                         {order.order_number}
                     </h1>
                     <p className="text-stone-600">
-                        {order.restaurant?.name} · Status: <span className="font-semibold">{order.status}</span>
+                        {order.restaurant?.name} · Status:{' '}
+                        <span className="font-semibold">{order.status.replaceAll('_', ' ')}</span>
                     </p>
+                    {isOpen && (
+                        <p className="mt-1 text-xs text-stone-500">Live tracking refreshes every few seconds.</p>
+                    )}
                 </div>
 
                 <section className="rounded-2xl border border-orange-100 bg-white p-5">

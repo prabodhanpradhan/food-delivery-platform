@@ -24,10 +24,7 @@ class OrderPolicy
         }
 
         if ($user->role === UserRole::RestaurantOwner) {
-            $ownerId = $order->restaurant?->owner_id
-                ?? $order->restaurant()->value('owner_id');
-
-            return (int) $ownerId === (int) $user->id;
+            return $this->ownsRestaurantOrder($user, $order);
         }
 
         return false;
@@ -45,12 +42,20 @@ class OrderPolicy
         }
 
         if ($user->role === UserRole::RestaurantOwner) {
-            $ownerId = $order->restaurant?->owner_id
-                ?? $order->restaurant()->value('owner_id');
-
-            return (int) $ownerId === (int) $user->id;
+            return $this->ownsRestaurantOrder($user, $order);
         }
 
         return false;
+    }
+
+    private function ownsRestaurantOrder(User $user, Order $order): bool
+    {
+        if ($order->relationLoaded('restaurant') && $order->restaurant) {
+            return (int) $order->restaurant->owner_id === (int) $user->id;
+        }
+
+        return $order->restaurant()
+            ->where('owner_id', $user->id)
+            ->exists();
     }
 }

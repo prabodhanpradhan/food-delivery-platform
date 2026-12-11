@@ -76,9 +76,15 @@ class DashboardController extends Controller
             'rider_id' => ['required', 'integer', 'exists:users,id'],
         ]);
 
-        $this->authorize('assign', Delivery::class);
-        $this->deliveryService->assignRider($delivery, (int) $data['rider_id']);
+        $model = Delivery::query()->findOrFail($delivery);
+        $this->authorize('assign', $model);
 
-        return back()->with('success', 'Rider assigned.');
+        try {
+            $this->deliveryService->assignRider($delivery, (int) $data['rider_id']);
+        } catch (\InvalidArgumentException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
+
+        return back()->with('success', 'Rider assigned. Order stays Ready until the rider picks up.');
     }
 }

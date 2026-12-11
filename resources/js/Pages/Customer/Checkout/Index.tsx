@@ -43,13 +43,11 @@ export default function Index({ cart, addresses, paymentOptions }: Props) {
         post('/checkout');
     };
 
-    const cardLabel = paymentOptions.razorpay_mock
-        ? 'Online payment (Beeceptor Razorpay sandbox)'
-        : paymentOptions.razorpay_enabled
-          ? 'Card / UPI / wallets (Razorpay test)'
-          : paymentOptions.stripe_enabled
-            ? 'Card (Stripe test)'
-            : 'Online payment (add Razorpay keys)';
+    const cardLabel = paymentOptions.razorpay_enabled || paymentOptions.razorpay_mock
+        ? 'Card / UPI / wallets (Razorpay)'
+        : paymentOptions.stripe_enabled
+          ? 'Card (Stripe)'
+          : 'Online payment';
 
     return (
         <AppLayout>
@@ -113,18 +111,16 @@ export default function Index({ cart, addresses, paymentOptions }: Props) {
                                 </select>
                                 {data.payment_method === 'card' && (
                                     <p className="mt-2 text-xs text-stone-500">
-                                        {paymentOptions.razorpay_mock
-                                            ? 'Next step: Beeceptor Razorpay sandbox payment (no real keys / no real money).'
-                                            : paymentOptions.razorpay_enabled
-                                              ? 'Next step: Razorpay Checkout (free test mode) — cards, UPI, wallets.'
-                                              : paymentOptions.stripe_enabled
-                                                ? 'Next step: Stripe Payment Element (test mode).'
-                                                : 'Enable RAZORPAY_MOCK or add RAZORPAY_KEY / RAZORPAY_SECRET.'}
+                                        {paymentOptions.razorpay_enabled || paymentOptions.razorpay_mock
+                                            ? 'You will complete payment with Razorpay on the next step.'
+                                            : paymentOptions.stripe_enabled
+                                              ? 'You will complete payment with Stripe on the next step.'
+                                              : 'Online payments are temporarily unavailable.'}
                                     </p>
                                 )}
                                 {data.payment_method === 'card' && !paymentOptions.card_enabled && (
                                     <p className="mt-1 text-xs font-medium text-red-600">
-                                        Online payment is disabled until a gateway/sandbox is configured.
+                                        Online payment is disabled until a payment gateway is configured.
                                     </p>
                                 )}
                             </div>

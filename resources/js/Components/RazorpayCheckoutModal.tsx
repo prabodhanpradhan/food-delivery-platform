@@ -152,8 +152,8 @@ export default function RazorpayCheckoutModal({
                                 {formatAmount(options.amount, options.currency)}
                             </p>
                         </div>
-                        <span className="rounded-full bg-amber-400/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-stone-900">
-                            Test sandbox
+                        <span className="rounded-full bg-emerald-400/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-stone-900">
+                            Secure checkout
                         </span>
                     </div>
                 </header>
@@ -238,7 +238,7 @@ export default function RazorpayCheckoutModal({
                                     placeholder="yourname@upi"
                                 />
                                 <span className="mt-2 block text-xs text-stone-500">
-                                    Sandbox tip: use <code className="font-mono">success@razorpay</code>
+                                    Example: <code className="font-mono">yourname@upi</code>
                                 </span>
                             </label>
                         )}
@@ -292,7 +292,7 @@ export default function RazorpayCheckoutModal({
                                 : `Pay ${formatAmount(options.amount, options.currency)}`}
                         </button>
                         <p className="mt-3 text-center text-[11px] text-stone-400">
-                            Secured by Razorpay · Beeceptor sandbox · Order {options.order_id}
+                            Secured by Razorpay · Order {options.order_id}
                         </p>
                     </div>
                 </form>

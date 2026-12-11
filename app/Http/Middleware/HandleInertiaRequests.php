@@ -35,12 +35,26 @@ class HandleInertiaRequests extends Middleware
                 'name' => config('app.name'),
             ],
             // Lazy shared props — evaluated only when the page actually uses them.
-            'cartCount' => fn () => app(CartService::class)->itemCount(),
-            'locations' => fn () => Cache::remember(
-                'restaurants.locations',
-                60,
-                fn () => app(RestaurantService::class)->locations(),
-            ),
+            'cartCount' => function () use ($user) {
+                $role = $user?->role?->value ?? $user?->role;
+                if (! in_array($role, [null, 'customer', 'admin'], true)) {
+                    return 0;
+                }
+
+                return app(CartService::class)->itemCount();
+            },
+            'locations' => function () use ($user) {
+                $role = $user?->role?->value ?? $user?->role;
+                if (in_array($role, ['restaurant_owner', 'rider'], true)) {
+                    return [];
+                }
+
+                return Cache::remember(
+                    'restaurants.locations',
+                    60,
+                    fn () => app(RestaurantService::class)->locations(),
+                );
+            },
             'search' => [
                 'q' => $request->string('q')->toString(),
                 'location' => $request->string('location')->toString(),

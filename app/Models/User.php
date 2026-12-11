@@ -60,4 +60,9 @@ class User extends Authenticatable
     {
         return $this->role === UserRole::Customer;
     }
+
+    public function routeNotificationForWhatsApp(): ?string
+    {
+        return $this->phone ?: $this->email;
+    }
 }

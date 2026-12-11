@@ -22,9 +22,20 @@ class DeliveryPolicy
         return false;
     }
 
-    public function assign(User $user): bool
+    public function assign(User $user, ?Delivery $delivery = null): bool
     {
-        return in_array($user->role, [UserRole::Admin], true);
+        if ($user->role === UserRole::Admin) {
+            return true;
+        }
+
+        if ($user->role !== UserRole::RestaurantOwner || $delivery === null) {
+            return false;
+        }
+
+        $ownerId = $delivery->order?->restaurant?->owner_id
+            ?? $delivery->order()?->restaurant()?->value('owner_id');
+
+        return (int) $ownerId === (int) $user->id;
     }
 
     public function updateStatus(User $user, Delivery $delivery): bool

@@ -3,6 +3,16 @@ function readCookie(name: string): string | null {
     return match ? decodeURIComponent(match[1]) : null;
 }
 
+function csrfToken(): string | null {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    const fromMeta = meta?.getAttribute('content');
+    if (fromMeta) {
+        return fromMeta;
+    }
+
+    return readCookie('XSRF-TOKEN');
+}
+
 export async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
     const headers = new Headers(options.headers ?? {});
     headers.set('Accept', 'application/json');
@@ -12,9 +22,10 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
         headers.set('Content-Type', 'application/json');
     }
 
-    const xsrf = readCookie('XSRF-TOKEN');
-    if (xsrf) {
-        headers.set('X-XSRF-TOKEN', xsrf);
+    const token = csrfToken();
+    if (token) {
+        headers.set('X-CSRF-TOKEN', token);
+        headers.set('X-XSRF-TOKEN', token);
     }
 
     const response = await fetch(url, {
@@ -29,7 +40,9 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
         const message =
             (payload as { message?: string; error?: string }).message ||
             (payload as { error?: string }).error ||
-            'Request failed.';
+            (response.status === 419
+                ? 'Session expired. Refresh the page and try again.'
+                : 'Request failed.');
         throw new Error(message);
     }
 
